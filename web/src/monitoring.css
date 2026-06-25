@@ -1,0 +1,105 @@
+.monitoring-suite .monitoring-hero { align-items: center; justify-content: space-between; gap: 22px; }
+.rank-block { display: flex; align-items: center; gap: 18px; }
+.shoulder-board { min-width: 86px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #14213d, #0b1324); border: 1px solid rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.shoulder-board span { display: block; width: 7px; height: 28px; border-radius: 99px; background: #f4c95d; box-shadow: 0 0 12px rgba(244,201,93,.4); }
+.monitoring-stats { display: grid; grid-template-columns: repeat(3, minmax(120px, 1fr)); gap: 10px; }
+.monitoring-stats span, .position-card { background: rgba(16, 24, 40, .04); border: 1px solid rgba(100,116,139,.18); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.monitoring-stats b { font-size: 1.2rem; color: #0f766e; }
+.monitoring-tabs { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.monitoring-tabs button { border: 1px solid rgba(100,116,139,.25); background: white; border-radius: 12px; padding: 10px 14px; font-weight: 700; }
+.monitoring-tabs button.active { background: #0f766e; color: white; }
+.qualification-grid, .rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.qualification-grid > div, .rule-grid > div { border: 1px solid rgba(100,116,139,.18); border-radius: 16px; padding: 16px; background: rgba(248,250,252,.8); display: flex; flex-direction: column; gap: 8px; }
+.wide-detail { grid-template-columns: minmax(420px, 1fr) minmax(420px, 1fr); align-items: start; }
+.selected-row { background: rgba(15,118,110,.08); }
+.clickable-row { cursor: pointer; }
+.clickable-row:hover { background: rgba(15,118,110,.06); }
+.score-pill { background: #ecfdf5; color: #047857; border-radius: 999px; padding: 8px 12px; font-weight: 800; white-space: nowrap; }
+.runway-card { border: 1px solid rgba(100,116,139,.18); border-radius: 18px; overflow: hidden; background: #f8fafc; }
+.runway-card svg { width: 100%; min-height: 260px; }
+.runway-bg { fill: #e2e8f0; }
+.runway-strip { fill: #334155; }
+.runway-center { stroke: #f8fafc; stroke-width: 2; }
+.runway-center.dashed { stroke-dasharray: 14 12; opacity: .7; }
+.touchdown-dot { fill: #ef4444; stroke: white; stroke-width: 4; }
+
+.touchdown-dot-secondary { opacity: .82; }
+.touchdown-index-label { font-size: 13px; font-weight: 800; fill: #0f172a; stroke: white; stroke-width: 3px; paint-order: stroke; }
+.runway-note { font-size: 12px; font-weight: 700; fill: #475569; }
+.touchdown-list { border-top: 1px solid rgba(100,116,139,.18); padding: 12px; background: rgba(255,255,255,.72); display: flex; flex-direction: column; gap: 8px; }
+.touchdown-list-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.touchdown-list-item { border: 1px solid rgba(100,116,139,.16); background: white; border-radius: 12px; padding: 9px 10px; color: #334155; font-size: 13px; }
+.touchdown-list-item.danger { border-color: rgba(239,68,68,.38); background: rgba(254,242,242,.92); color: #991b1b; }
+.runway-exit-outline { stroke: white; stroke-width: 9; stroke-linecap: round; }
+.runway-exit-line { stroke: #22c55e; stroke-width: 5; stroke-linecap: round; }
+.runway-label { font-size: 18px; font-weight: 700; fill: #0f172a; }
+.landing-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px; }
+.landing-metrics span { background: white; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.score-list { margin-top: 14px; border: 1px solid rgba(100,116,139,.18); border-radius: 14px; overflow: hidden; }
+.score-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-bottom: 1px solid rgba(100,116,139,.12); }
+.score-row:last-child { border-bottom: 0; }
+.positive { color: #059669; }
+.negative { color: #dc2626; }
+.report-box { margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(100,116,139,.35); }
+.compact-form { grid-template-columns: minmax(180px, 240px) 1fr auto; align-items: end; }
+.monitoring-stats.compact { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+.position-card-spaced { margin-top: 22px; }
+.records-page { width: 100%; }
+.records-table-wrap { width: 100%; overflow-x: auto; }
+.records-table { width: 100%; min-width: 980px; }
+.records-table th, .records-table td { white-space: nowrap; }
+.monitoring-detail-page { width: 100%; }
+.detail-title-row { align-items: flex-start; }
+.detail-title-row h3 { margin-top: 12px; }
+.detail-title-row p { margin: 4px 0 0; color: #64748b; }
+.detail-action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flight-detail-grid, .telemetry-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+.flight-detail-grid > div, .telemetry-summary > div { border: 1px solid rgba(100,116,139,.18); border-radius: 14px; padding: 12px 14px; background: rgba(248,250,252,.85); display: flex; flex-direction: column; gap: 6px; }
+.flight-detail-grid b, .telemetry-summary b { color: #475569; font-size: .86rem; }
+.flight-detail-grid span, .telemetry-summary span { font-weight: 800; color: #0f172a; }
+.detail-section { margin-top: 20px; }
+.two-detail-cards { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(280px, .85fr); gap: 16px; align-items: start; }
+.muted-text { color: #64748b; line-height: 1.7; margin-top: 12px; }
+@media (max-width: 1100px) { .wide-detail { grid-template-columns: 1fr; } .landing-metrics, .monitoring-stats { grid-template-columns: 1fr 1fr; } .compact-form { grid-template-columns: 1fr; } .two-detail-cards { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .landing-metrics, .monitoring-stats.compact { grid-template-columns: 1fr; } .detail-title-row { flex-direction: column; } }
+
+.telemetry-chart-card { border: 1px solid rgba(100,116,139,.18); border-radius: 18px; background: #f8fafc; padding: 14px; overflow: hidden; }
+.telemetry-chart-card svg { width: 100%; min-height: 280px; display: block; }
+.chart-bg { fill: #ffffff; }
+.chart-grid { stroke: rgba(148,163,184,.35); stroke-width: 1; }
+.chart-axis { stroke: rgba(71,85,105,.75); stroke-width: 1.4; }
+.chart-altitude { fill: none; stroke: #2563eb; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chart-speed { fill: none; stroke: #f97316; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.chart-label { font-size: 13px; fill: #64748b; font-weight: 700; }
+.chart-hover-capture { fill: transparent; cursor: crosshair; }
+.chart-hover-layer { pointer-events: none; }
+.chart-hover-guide { stroke: rgba(15,23,42,.48); stroke-width: 1.2; stroke-dasharray: 5 5; }
+.chart-hover-dot { stroke: #fff; stroke-width: 2.5; }
+.chart-hover-altitude { fill: #2563eb; }
+.chart-hover-speed { fill: #f97316; }
+.chart-tooltip-bg { fill: rgba(15,23,42,.94); stroke: rgba(255,255,255,.16); stroke-width: 1; }
+.chart-tooltip-title { fill: #fff; font-size: 13px; font-weight: 800; }
+.chart-tooltip-text { fill: #e2e8f0; font-size: 12px; font-weight: 700; }
+.chart-legend { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; color: #475569; }
+.chart-legend span { font-weight: 800; }
+.chart-legend span::before { content: ''; display: inline-block; width: 22px; height: 4px; border-radius: 999px; margin-right: 8px; vertical-align: middle; }
+.chart-legend .alt-line::before { background: #2563eb; }
+.chart-legend .spd-line::before { background: #f97316; }
+.chart-legend em { font-style: normal; color: #64748b; }
+.chart-empty { border: 1px dashed rgba(100,116,139,.35); border-radius: 16px; padding: 22px; color: #64748b; background: #f8fafc; }
+.accident-box { margin-top: 18px; border: 1px solid rgba(220,38,38,.25); background: #fef2f2; color: #7f1d1d; border-radius: 18px; padding: 16px 18px; }
+.accident-box h4 { margin-top: 0; color: #991b1b; }
+.accident-box ul { margin: 8px 0 0 18px; }
+.landing-metrics { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+/* STG7 requested flight-record table bounds */
+.records-table-wrap {
+  max-height: 560px;
+  overflow: auto;
+}
+.records-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}

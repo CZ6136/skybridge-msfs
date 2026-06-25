@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Skybridge MSFS 社区飞行监控</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Skybridge MSFS</h1>
+      <p>模拟飞行社区 · 签派 / ACARS / 实时监控 MVP</p>
+    </div>
+    <div class="status">
+      <span id="socketStatus" class="pill">连接中</span>
+      <span id="clock"></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="map-panel">
+      <div id="map"></div>
+    </section>
+
+    <aside class="side-panel">
+      <section class="card">
+        <h2>实时概况</h2>
+        <div class="metrics">
+          <div><strong id="activeCount">0</strong><span>在线飞机</span></div>
+          <div><strong id="highestAltitude">0</strong><span>最高高度 ft</span></div>
+          <div><strong id="avgGroundspeed">0</strong><span>平均地速 kt</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>SimBrief 最新 OFP</h2>
+        <div class="row">
+          <input id="simbriefUser" placeholder="SimBrief 用户名或 Pilot ID" />
+          <button id="fetchSimbrief">导入</button>
+        </div>
+        <pre id="simbriefResult" class="small-output">等待导入...</pre>
+      </section>
+
+      <section class="card">
+        <h2>手动签派</h2>
+        <form id="dispatchForm" class="form-grid">
+          <input name="callsign" placeholder="呼号，例如 CSU001" required />
+          <input name="dep" placeholder="出发，例如 ZBAA" required />
+          <input name="arr" placeholder="到达，例如 ZSPD" required />
+          <input name="aircraftType" placeholder="机型，例如 A320" value="A320" />
+          <input name="altitude" placeholder="巡航高度，例如 FL351" />
+          <textarea name="route" placeholder="航路，例如 DCT RENOB W187 ..."></textarea>
+          <button type="submit">创建签派</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>在线航班</h2>
+        <div id="flightList" class="flight-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    本页面为模拟飞行社区训练/娱乐用途，不可用于真实航空运行。
+  </footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

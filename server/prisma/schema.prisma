@@ -1,0 +1,702 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum AuthProvider {
+  LOCAL
+  QQ
+  SIMBRIEF
+  ADMIN
+}
+
+enum MembershipApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum SessionScope {
+  USER
+  ADMIN
+}
+
+enum RatingStatus {
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+}
+
+enum AircraftStatus {
+  ACTIVE
+  MAINTENANCE
+  RETIRED
+}
+
+enum RouteStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum ScheduleStatus {
+  DRAFT
+  PUBLISHED
+  BOOKED
+  DISPATCHED
+  EXPIRED
+  CANCELLED
+  COMPLETED
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum DispatchStatus {
+  DRAFT
+  PUBLISHED
+  BOOKED
+  DISPATCHED
+  ENROUTE
+  LANDED
+  SUBMITTED
+  APPROVED
+  REJECTED
+  EXPIRED
+  CANCELLED
+  COMPLETED
+}
+
+enum AcarsSessionStatus {
+  ACTIVE
+  ENDED
+  CANCELLED
+  ARCHIVED
+}
+
+enum FlightPhase {
+  PARKED
+  PUSHBACK
+  TAXI
+  TAKEOFF
+  CLIMB
+  CRUISE
+  DESCENT
+  APPROACH
+  LANDING
+  ARRIVED
+  UNKNOWN
+}
+
+enum EvaluationStatus {
+  PENDING
+  PASSED
+  FAILED
+  MANUAL_REVIEW
+}
+
+model User {
+  id             String            @id @default(cuid())
+  studentId      String?           @unique
+  email          String?           @unique
+  callsign       String?           @unique
+  status         UserStatus        @default(PENDING)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  authAccounts   UserAuthAccount[]
+  profile        UserProfile?
+  ranks          UserRank[]
+  typeRatings    UserTypeRating[]
+  stats          UserStats?
+  adminRoles              UserAdminRole[]
+  scheduledFlights        FlightSchedule[]
+  dispatches              Dispatch[]
+  acarsSessions           AcarsSession[]
+  auditLogs               AdminAuditLog[]
+  sessions                UserSession[]
+  membershipApplications  MembershipApplication[]
+  reviewedApplications    MembershipApplication[] @relation("ApplicationReviewer")
+  createdInvitationCodes  InvitationCode[]        @relation("InvitationCreator")
+
+  @@map("users")
+}
+
+model UserAuthAccount {
+  id             String       @id @default(cuid())
+  userId         String
+  provider       AuthProvider
+  providerUserId String
+  username       String?
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@map("user_auth_accounts")
+}
+
+model UserProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  displayName    String
+  avatarUrl      String?
+  qqNumber       String?
+  department     String?
+  enrollmentYear Int?
+  bio            String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model UserRank {
+  id        String    @id @default(cuid())
+  userId    String
+  code      String
+  name      String
+  grantedAt DateTime  @default(now())
+  expiresAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, code])
+  @@index([code])
+  @@map("user_ranks")
+}
+
+model UserTypeRating {
+  id              String        @id @default(cuid())
+  userId          String
+  aircraftModelId String
+  status          RatingStatus  @default(ACTIVE)
+  grantedAt       DateTime      @default(now())
+  expiresAt       DateTime?
+  remarks         String?
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aircraftModel   AircraftModel @relation(fields: [aircraftModelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, aircraftModelId])
+  @@map("user_type_ratings")
+}
+
+model UserStats {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  totalFlightSeconds Int      @default(0)
+  validFlightSeconds Int      @default(0)
+  score              Int      @default(0)
+  flightCount        Int      @default(0)
+  passCount          Int      @default(0)
+  failCount          Int      @default(0)
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_stats")
+}
+
+model AdminRole {
+  id          String          @id @default(cuid())
+  code        String          @unique
+  name        String
+  description String?
+  permissions Json            @default("{}")
+  users       UserAdminRole[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@map("admin_roles")
+}
+
+model UserAdminRole {
+  id        String    @id @default(cuid())
+  userId    String
+  roleId    String
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      AdminRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@map("user_admin_roles")
+}
+
+model InvitationCode {
+  id               String                  @id @default(cuid())
+  code             String                  @unique
+  description      String?
+  maxUses          Int?
+  usedCount        Int                     @default(0)
+  disabled         Boolean                 @default(false)
+  expiresAt        DateTime?
+  createdByAdminId String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  creator          User?                   @relation("InvitationCreator", fields: [createdByAdminId], references: [id], onDelete: SetNull)
+  applications     MembershipApplication[]
+
+  @@index([disabled, expiresAt])
+  @@map("invitation_codes")
+}
+
+model MembershipApplication {
+  id                  String                      @id @default(cuid())
+  userId              String
+  invitationCodeId    String?
+  inviteCodeSnapshot  String?
+  status              MembershipApplicationStatus @default(PENDING)
+  requestedCallsign   String?
+  displayName         String?
+  qqNumber            String?
+  department          String?
+  applicantNote       String?
+  reviewerNote        String?
+  reviewedByAdminId   String?
+  reviewedAt          DateTime?
+  createdAt           DateTime                    @default(now())
+  updatedAt           DateTime                    @updatedAt
+  user                User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invitationCode      InvitationCode?             @relation(fields: [invitationCodeId], references: [id], onDelete: SetNull)
+  reviewer            User?                       @relation("ApplicationReviewer", fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([userId, status])
+  @@map("membership_applications")
+}
+
+model UserSession {
+  id          String       @id @default(cuid())
+  userId      String
+  tokenHash   String       @unique
+  scope       SessionScope @default(USER)
+  userAgent   String?
+  ip          String?
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime     @default(now())
+  lastSeenAt  DateTime     @default(now())
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, scope])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model AircraftModel {
+  id                String            @id @default(cuid())
+  code              String            @unique
+  manufacturer      String?
+  name              String
+  category          String            @default("airliner")
+  icaoType          String?
+  engineCount       Int?
+  allowed           Boolean           @default(true)
+  msfsAtcType       String?
+  msfsAtcModel      String?
+  msfsAliases       String[]          @default([])
+  msfsTitlePatterns String[]          @default([])
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  typeRatings    UserTypeRating[]
+  fleetAircraft  FleetAircraft[]
+  liveries       Livery[]
+  schedules      FlightSchedule[]
+  dispatches     Dispatch[]
+  acarsSessions  AcarsSession[]
+
+  allowedOnSchedules FlightScheduleAllowedAircraft[]
+  @@map("aircraft_models")
+}
+
+model Livery {
+  id              String           @id @default(cuid())
+  aircraftModelId String?
+  code            String           @unique
+  name            String
+  imageUrl        String?
+  allowed         Boolean          @default(true)
+  aircraftModel   AircraftModel?   @relation(fields: [aircraftModelId], references: [id], onDelete: SetNull)
+  fleetAircraft   FleetAircraft[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@map("liveries")
+}
+
+model FleetAircraft {
+  id              String         @id @default(cuid())
+  registration    String         @unique
+  tailNumber      String?
+  aircraftModelId String
+  liveryId        String?
+  status          AircraftStatus @default(ACTIVE)
+  totalHours      Float          @default(0)
+  totalCycles     Int            @default(0)
+  remarks         String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  aircraftModel   AircraftModel  @relation(fields: [aircraftModelId], references: [id])
+  livery          Livery?        @relation(fields: [liveryId], references: [id], onDelete: SetNull)
+
+  @@map("fleet_aircraft")
+}
+
+model Route {
+  id              String           @id @default(cuid())
+  code            String           @unique
+  dep             String
+  arr             String
+  name            String?
+  distanceNm      Int?
+  defaultAltitude String?
+  routeText       String
+  status          RouteStatus      @default(ACTIVE)
+  schedules       FlightSchedule[]
+  dispatches      Dispatch[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([dep, arr])
+  @@map("routes")
+}
+
+model FlightSchedule {
+  id              String         @id @default(cuid())
+  routeId         String
+  flightNumber    String
+  aircraftModelId String?
+  assignedUserId   String?
+  dep             String         @default("")
+  arr             String         @default("")
+  callsign        String?
+  plannedDepartureAt DateTime?
+  plannedArrivalAt   DateTime?
+  cancelAfterMinutes Int        @default(120)
+  minRankCode     String?
+  allowMultiCrew  Boolean       @default(false)
+  remarks         String?
+  daysOfWeek      Int[]
+  departureTime   String
+  arrivalTime     String
+  status          ScheduleStatus @default(ACTIVE)
+  route           Route          @relation(fields: [routeId], references: [id])
+  aircraftModel   AircraftModel? @relation(fields: [aircraftModelId], references: [id], onDelete: SetNull)
+  assignedUser    User?          @relation(fields: [assignedUserId], references: [id], onDelete: SetNull)
+  dispatches      Dispatch[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  allowedAircraftModels FlightScheduleAllowedAircraft[]
+  @@index([flightNumber])
+  @@index([dep, arr])
+  @@index([plannedDepartureAt, status])
+  @@map("flight_schedules")
+}
+
+model Dispatch {
+  id              String          @id @default(cuid())
+  legacyId        String?         @unique
+  callsign        String
+  flightNumber    String?
+  scheduleId      String?
+  routeId         String?
+  userId          String?
+  aircraftModelId String?
+  dep             String
+  arr             String
+  routeText       String
+  cruiseAltitude  String?
+  remarks         String?
+  releaseNumber   String?
+  source          String          @default("local")
+  plannedDepartureAt DateTime?
+  plannedArrivalAt   DateTime?
+  expiresAt       DateTime?
+  bookedAt        DateTime?
+  dispatchedAt    DateTime?
+  cancelReason    String?
+  passengerCount  Int?
+  cargoKg         Float?
+  payloadKg       Float?
+  zfwKg           Float?
+  blockFuelKg     Float?
+  tripFuelKg      Float?
+  reserveFuelKg   Float?
+  alternateFuelKg Float?
+  costIndex       Int?
+  ofpText         String?
+  routeJson       Json            @default("{}")
+  weatherJson     Json            @default("{}")
+  ofpJson         Json            @default("{}")
+  planningJson    Json            @default("{}")
+  status          DispatchStatus  @default(DRAFT)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  releasedAt      DateTime?
+  schedule        FlightSchedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  route           Route?          @relation(fields: [routeId], references: [id], onDelete: SetNull)
+  user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  aircraftModel   AircraftModel?  @relation(fields: [aircraftModelId], references: [id], onDelete: SetNull)
+  simbriefOfp     SimbriefOfp?
+  acarsSessions   AcarsSession[]
+
+  @@index([callsign])
+  @@index([dep, arr])
+  @@index([plannedDepartureAt, status])
+  @@index([expiresAt, status])
+  @@map("dispatches")
+}
+
+model SimbriefOfp {
+  id          String    @id @default(cuid())
+  dispatchId  String?   @unique
+  userId      String?
+  externalId  String?
+  callsign    String?
+  summary     Json
+  rawJson     Json
+  createdAt   DateTime  @default(now())
+  dispatch    Dispatch? @relation(fields: [dispatchId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("simbrief_ofps")
+}
+
+model AcarsSession {
+  id              String              @id @default(cuid())
+  sessionId       String              @unique
+  callsign        String
+  userId          String?
+  dispatchId      String?
+  aircraftModelId String?
+  dep             String?
+  arr             String?
+  status          AcarsSessionStatus  @default(ACTIVE)
+  source          String              @default("acars")
+  firstSeenAt     DateTime            @default(now())
+  lastSeenAt      DateTime            @default(now())
+  endedAt         DateTime?
+  user            User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  dispatch        Dispatch?           @relation(fields: [dispatchId], references: [id], onDelete: SetNull)
+  aircraftModel   AircraftModel?      @relation(fields: [aircraftModelId], references: [id], onDelete: SetNull)
+  telemetryPoints TelemetryPoint[]
+  events          FlightEvent[]
+  landingReport   LandingReport?
+  evaluation      FlightEvaluation?
+
+  @@index([callsign])
+  @@index([status])
+  @@map("acars_sessions")
+}
+
+model TelemetryPoint {
+  id                 String       @id @default(cuid())
+  acarsSessionId     String
+  sessionId          String
+  callsign           String
+  lat                Float
+  lon                Float
+  altitudeFt         Float
+  groundSpeedKt      Float
+  verticalSpeedFpm   Float
+  headingDeg         Float
+  onGround           Boolean      @default(false)
+  phase              FlightPhase  @default(UNKNOWN)
+  fuelKg             Float?
+  zfwKg              Float?
+  simTime            DateTime?
+  receivedAt         DateTime     @default(now())
+  acarsSession       AcarsSession @relation(fields: [acarsSessionId], references: [id], onDelete: Cascade)
+
+  @@index([acarsSessionId, receivedAt])
+  @@index([callsign, receivedAt])
+  @@map("telemetry_points")
+}
+
+model FlightEvent {
+  id             String       @id @default(cuid())
+  acarsSessionId String
+  type           String
+  severity       String       @default("INFO")
+  message        String
+  data           Json?
+  occurredAt     DateTime     @default(now())
+  acarsSession   AcarsSession @relation(fields: [acarsSessionId], references: [id], onDelete: Cascade)
+
+  @@index([acarsSessionId, occurredAt])
+  @@map("flight_events")
+}
+
+model LandingReport {
+  id                String       @id @default(cuid())
+  acarsSessionId    String       @unique
+  touchdownRateFpm  Float?
+  touchdownSpeedKt  Float?
+  touchdownG        Float?
+  runway            String?
+  reportJson        Json?
+  createdAt         DateTime     @default(now())
+  acarsSession      AcarsSession @relation(fields: [acarsSessionId], references: [id], onDelete: Cascade)
+
+  @@map("landing_reports")
+}
+
+model FlightEvaluation {
+  id             String           @id @default(cuid())
+  acarsSessionId String           @unique
+  status         EvaluationStatus @default(PENDING)
+  score          Int              @default(100)
+  resultJson     Json             @default("{}")
+  remarks        String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  acarsSession   AcarsSession     @relation(fields: [acarsSessionId], references: [id], onDelete: Cascade)
+
+  @@map("flight_evaluations")
+}
+
+model ScoreRule {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  name          String
+  category      String
+  enabled       Boolean  @default(true)
+  penaltyPoints Int      @default(0)
+  config        Json     @default("{}")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("score_rules")
+}
+
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  adminUserId String?
+  action      String
+  targetType  String?
+  targetId    String?
+  beforeJson  Json?
+  afterJson   Json?
+  ip          String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+  adminUser   User?    @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@map("admin_audit_logs")
+}
+
+
+model MonitoringSession {
+  id                   String   @id @default(cuid())
+  sessionId            String   @unique
+  userId               String?
+  dispatchId           String?
+  aircraftRegistration String?
+  status               String   @default("ACTIVE")
+  dep                  String?
+  arr                  String?
+  actualDep            String?
+  actualArr            String?
+  startedAt            DateTime @default(now())
+  endedAt              DateTime?
+  aircraftJson         Json     @default("{}")
+  summaryJson          Json     @default("{}")
+  scoreJson            Json     @default("{}")
+  runwayJson           Json     @default("{}")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@map("monitoring_sessions")
+}
+
+model MonitoringAbnormalReport {
+  id          String   @id @default(cuid())
+  sessionId   String?
+  dispatchId  String?
+  userId      String?
+  category    String
+  reason      String
+  status      String   @default("PENDING")
+  data        Json     @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([sessionId])
+  @@index([userId])
+  @@index([status])
+  @@map("monitoring_abnormal_reports")
+}
+
+model MonitoringUserPosition {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  icao      String?
+  status    String   @default("ON_GROUND")
+  label     String?
+  source    String?
+  lat       Float?
+  lon       Float?
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@map("monitoring_user_positions")
+}
+
+model MonitoringAircraftPosition {
+  id           String   @id @default(cuid())
+  registration String   @unique
+  icao         String?
+  status       String   @default("ON_GROUND")
+  label        String?
+  source       String?
+  lat          Float?
+  lon          Float?
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+
+  @@map("monitoring_aircraft_positions")
+}
+
+model MonitoringUserProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  rankCode           String   @default("CADET")
+  rankName           String   @default("Cadet")
+  points             Int      @default(0)
+  totalFlightSeconds Int      @default(0)
+  qualifications     String[] @default([])
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("monitoring_user_profiles")
+}
+
+
+model FlightScheduleAllowedAircraft {
+  id              String         @id @default(cuid())
+  scheduleId      String
+  aircraftModelId String
+  createdAt       DateTime       @default(now())
+  schedule        FlightSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  aircraftModel   AircraftModel  @relation(fields: [aircraftModelId], references: [id], onDelete: Cascade)
+
+  @@unique([scheduleId, aircraftModelId])
+  @@index([aircraftModelId])
+  @@map("flight_schedule_allowed_aircraft")
+}

@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug SkybridgeFlightMonitorCpp",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/desktop-client/SkybridgeFlightMonitorCpp/build/Debug/SkybridgeFlightMonitorCpp.exe",
+      "args": [],
+      "stopAtEntry": false,
+      "cwd": "${workspaceFolder}/desktop-client/SkybridgeFlightMonitorCpp",
+      "environment": [],
+      "console": "integratedTerminal",
+      "preLaunchTask": "Skybridge C++ SimConnect: Build"
+    }
+  ]
+}

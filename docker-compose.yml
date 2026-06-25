@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: skybridge-msfs-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: skybridge_msfs
+      POSTGRES_USER: skybridge
+      POSTGRES_PASSWORD: skybridge_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - skybridge_msfs_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skybridge -d skybridge_msfs"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  skybridge_msfs_pgdata:
