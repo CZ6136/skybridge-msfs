@@ -309,28 +309,6 @@ external/SimConnect/bin/SimConnect.dll
 6. 点击 Start Flight。
 7. 飞行结束后点击 End & Upload。
 
-## 开源前复查
-
-```bash
-python scripts/sanitization_scan.py
-```
-
-再手动检查：
-
-```bash
-find . -iname "*.env" -o -path "*/node_modules/*" -o -path "*/dist/*" -o -path "*/build/*"
-```
-
-确认：
-
-- 仓库中没有 `server/.env`、`web/.env` 或任何真实 `.env`。
-- `server/data` 不含 JSON / JSONL / 临时运行数据。
-- `web/public` 中只有通用占位 Logo。
-- `docs` 中没有历史私有文档。
-- 构建产物和依赖目录未进入仓库。
-- Prisma seed 中没有真实成员、真实邮箱或个人 QQ / OpenID。
-- `desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/` 下只提交 `.gitkeep` 和说明文件，不提交 `SimConnect.h`、`SimConnect.lib`、`SimConnect.dll`。
-
 ## 文档
 
 - [用户使用手册](docs/USER_MANUAL.md)
