@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = {'.ts','.tsx','.js','.jsx','.mjs','.cjs','.json','.md','.html','.css','.yml','.yaml','.prisma','.sql','.ps1','.txt','.h','.hpp','.cpp','.c','.cmake','.toml','.env','.example'}
-TERMS = [('legacy org abbreviation','N'+'JU'),('legacy Chinese name part 1','南'+'京'),('legacy Chinese name part 2','大'+'学'),('legacy aircraft prefix','B-'+'N'+'JU'),('legacy project name','FS'+'Club'),('legacy lower project name','fs'+'club'),('legacy wording','无'+'人'+'机'),('known old callsign suffix','6136'),('known old email domain','legislator'+'.com')]
+TERMS = [('legacy org abbreviation','N'+'JU'),('legacy Chinese name part 1','南'+'京'),('legacy Chinese name part 2','大'+'学'),('legacy aircraft prefix','B-'+'N'+'JU'),('legacy project name','FS'+'Club'),('legacy lower project name','fs'+'club'),('legacy wording','无'+'人'+'机'),('known old callsign suffix','61'+'36'),('known old email domain','leg'+'islator'+'.com')]
 IGNORE_DIRS={'.git','node_modules','dist','build','.vite','.vite-temp'}
 findings=[]
 for p in ROOT.rglob('*'):

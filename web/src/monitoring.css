@@ -92,7 +92,7 @@
 .accident-box ul { margin: 8px 0 0 18px; }
 .landing-metrics { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 
-/* STG7 requested flight-record table bounds */
+/* Flight-record table bounds */
 .records-table-wrap {
   max-height: 560px;
   overflow: auto;

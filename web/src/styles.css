@@ -488,7 +488,7 @@ tr:hover td { background: #faf7ff; }
 }
 
 
-/* STG7 requested table bounds */
+/* Table bounds */
 .table-wrap.fleet-table-wrap,
 .table-wrap.model-table-wrap {
   overflow: auto;

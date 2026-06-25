@@ -3,9 +3,9 @@ $ErrorActionPreference = "Stop"
 $base = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 $files = @(
-  "vendor\SimConnect\include\SimConnect.h",
-  "vendor\SimConnect\lib\SimConnect.lib",
-  "vendor\SimConnect\bin\SimConnect.dll"
+  "external\SimConnect\include\SimConnect.h",
+  "external\SimConnect\lib\SimConnect.lib",
+  "external\SimConnect\bin\SimConnect.dll"
 )
 
 $missing = @()

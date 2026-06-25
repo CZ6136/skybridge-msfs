@@ -2,11 +2,26 @@
 
 ![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
 
-This project is licensed under the GNU General Public License v3.0.
+Skybridge MSFS 是一个面向模拟飞行社区的开源运行平台，目标是把网页端排班/签派、机队管理、实时监控、Windows SimConnect 采集客户端、飞行评分和管理员复核连成一套完整流程。项目主要围绕 Microsoft Flight Simulator 2024 开发，同时按 SimConnect 思路尽量兼容 Microsoft Flight Simulator 2020。
 
-Skybridge MSFS 是一个面向模拟飞行社区的开源运行平台，目标是把网页端排班/签派、机队管理、实时监控、Windows SimConnect 采集客户端、飞行评分和管理员复核连成一套完整流程。项目主要围绕 Microsoft Flight Simulator 2024 开发，同时按 SimConnect 思路尽量兼容 MSFS 2020。
+> 当前状态：**MVP / Stage 8 代码整理版**。适合二次开发、内测和小规模社区试运行；正式公开服务前请务必完成安全配置、QQ 登录审核、备份策略、权限收敛和部署复查。
 
-> 当前状态：MVP / Stage 7 级别代码整理版。适合二次开发、内测和小规模社区试运行；正式公开服务前请务必完成安全配置、QQ 登录审核、备份和权限收敛。
+## 许可
+
+本项目使用 **GNU General Public License v3.0（GPLv3）** 开源。
+
+完整许可证文本见：
+
+```text
+LICENSE
+```
+
+简要说明：
+
+- 你可以使用、研究、修改和分发本项目。
+- 如果你分发修改版或基于本项目的衍生作品，通常也需要继续使用 GPLv3，并提供相应源码。
+- 请保留原始版权和许可证声明。
+- 本 README 只是说明，正式法律条款以 `LICENSE` 文件为准。
 
 ## 已有能力
 
@@ -28,7 +43,7 @@ Skybridge MSFS 是一个面向模拟飞行社区的开源运行平台，目标�
 - **QQ 登录还没有完善到生产级**：代码中有 QQ Connect OAuth 入口和本地开发登录，但真实上线仍需要 QQ 互联网站应用审核、回调域名配置、错误页和账号绑定流程完善。
 - **权限模型仍偏 MVP**：已有管理员二次登录和准入审核，但还没有细粒度 RBAC、多租户隔离和完整审计后台。
 - **生产部署安全需要二次加固**：默认 `.env.example` 只给示例值；公开部署必须更换数据库密码、管理员密码、API Key、Session 策略和 CORS 白名单。
-- **Windows 监控客户端只覆盖 Windows + SimConnect**：暂不支持 macOS/Linux 客户端，也不包含 MSFS SDK 文件；SDK 文件需由部署者自行复制。
+- **Windows 监控客户端只覆盖 Windows + SimConnect**：暂不支持 macOS/Linux 客户端，也不包含 MSFS SDK 文件；SDK 文件需由开发者或部署者自行复制。
 - **构建产物未随仓库提交**：本开源包删除了 `node_modules`、`dist`、运行数据和本地构建目录，部署时需要重新安装依赖并构建。
 - **历史运行数据被清空**：为了开源安全，`server/data` 只保留 `.gitkeep`，不会包含原来的测试日志、成员、签派或飞行记录。
 
@@ -36,13 +51,15 @@ Skybridge MSFS 是一个面向模拟飞行社区的开源运行平台，目标�
 
 ```text
 .
-├─ server/                         # Express / TypeScript / Prisma 服务端
-├─ web/                            # React + Vite 网页端
-├─ desktop-client/SkybridgeFlightMonitorCpp/   # Windows C++ SimConnect 监控客户端
-├─ docs/USER_MANUAL.md             # 用户使用手册
-├─ docs/ADMIN_MANUAL.md            # 管理员使用手册
-├─ scripts/sanitization_scan.py    # 开源脱敏复查脚本
+├─ server/                                      # Express / TypeScript / Prisma 服务端
+├─ web/                                         # React + Vite 网页端
+├─ desktop-client/SkybridgeFlightMonitorCpp/    # Windows C++ SimConnect 监控客户端
+├─ docs/USER_MANUAL.md                          # 用户使用手册
+├─ docs/ADMIN_MANUAL.md                         # 管理员使用手册
+├─ docs/OPEN_SOURCE_SANITIZATION_CHECKLIST.md   # 开源脱敏复查清单
+├─ scripts/sanitization_scan.py                 # 开源脱敏复查脚本
 ├─ docker-compose.yml
+├─ LICENSE
 └─ README.md
 ```
 
@@ -50,9 +67,16 @@ Skybridge MSFS 是一个面向模拟飞行社区的开源运行平台，目标�
 
 ### 1. 准备环境
 
-需要 Node.js 18.18+、npm、PostgreSQL。Windows 监控客户端另需 Visual Studio 2022/Build Tools、CMake 和 MSFS SDK 的 SimConnect 文件。
+需要：
+
+- Node.js 18.18+
+- npm
+- PostgreSQL，或使用仓库中的 Docker Compose 启动开发数据库
+- Windows 监控客户端另需 Visual Studio 2022 / Build Tools、CMake、MSFS SDK 的 SimConnect 文件
 
 ### 2. 安装依赖
+
+在项目根目录执行：
 
 ```bash
 npm install --workspaces --include-workspace-root
@@ -70,9 +94,21 @@ npm ci
 npm run db:up
 ```
 
-默认数据库配置：`localhost:5432 / skybridge_msfs / skybridge / skybridge_dev_password`。生产环境请换成强密码和独立数据库。
+默认开发数据库配置通常为：
+
+```text
+Host: localhost
+Port: 5432
+Database: skybridge_msfs
+User: skybridge
+Password: skybridge_dev_password
+```
+
+生产环境必须更换数据库用户名、密码和数据库名。
 
 ### 4. 配置服务端 `.env`
+
+Linux / macOS / Git Bash：
 
 ```bash
 cp server/.env.example server/.env
@@ -91,8 +127,8 @@ Copy-Item server\.env.example server\.env
 | `PORT` / `HOST` | 服务端监听端口和地址 | `8787` / `0.0.0.0` |
 | `CORS_ORIGIN` | 允许访问 API 的前端源 | `http://localhost:5173` |
 | `WEB_ORIGIN` | QQ 回调后跳回的网页地址 | `http://localhost:5173` |
-| `ACARS_API_KEY` | ACARS 位置上报密钥 | 换成随机长字符串 |
-| `ENABLE_PRISMA` | 是否启用 Prisma/PostgreSQL | `true` |
+| `ACARS_API_KEY` | ACARS / 监控客户端上报密钥 | 生产必须换成随机长字符串 |
+| `ENABLE_PRISMA` | 是否启用 Prisma / PostgreSQL | `true` |
 | `DATABASE_URL` | PostgreSQL 连接串 | `postgresql://skybridge:skybridge_dev_password@localhost:5432/skybridge_msfs?schema=public` |
 | `QQ_CONNECT_APP_ID` / `QQ_CONNECT_APP_KEY` | QQ 互联凭据 | 本地可留空 |
 | `QQ_CONNECT_REDIRECT_URI` | QQ 回调地址，必须与 QQ 后台一致 | `http://localhost:8787/api/v1/auth/qq/callback` |
@@ -100,7 +136,29 @@ Copy-Item server\.env.example server\.env
 | `STAGE3_ADMIN_USERNAME` / `STAGE3_ADMIN_PASSWORD` | 管理员二次登录 | 生产必须修改 |
 | `STAGE3_ADMIN_QQ_OPENID` | 可选：seed 时绑定管理员 QQ OpenID | 按需填写 |
 
-### 5. 初始化数据库
+### 5. 配置网页端 `.env`
+
+Linux / macOS / Git Bash：
+
+```bash
+cp web/.env.example web/.env
+```
+
+Windows PowerShell：
+
+```powershell
+Copy-Item web\.env.example web\.env
+```
+
+常用字段：
+
+```env
+VITE_API_ORIGIN=http://localhost:8787
+VITE_API_BASE_URL=http://localhost:8787
+VITE_SOCKET_URL=http://localhost:8787
+```
+
+### 6. 初始化数据库
 
 ```bash
 npm run db:generate
@@ -108,13 +166,18 @@ npm run db:push
 npm run db:seed
 ```
 
-### 6. 启动开发服务
+### 7. 启动开发服务
 
 ```bash
 npm run dev
 ```
 
-默认地址：Web `http://localhost:5173`，API `http://localhost:8787`。
+默认地址：
+
+```text
+Web: http://localhost:5173
+API: http://localhost:8787
+```
 
 ## 服务器部署实装
 
@@ -131,11 +194,30 @@ npm run build
 npm run start
 ```
 
-用 systemd/PM2 常驻服务端进程，并用 Nginx/Caddy 做 HTTPS 和反向代理。生产建议：`DEV_QQ_LOGIN_ENABLED=false`、`CORS_ORIGIN=https://你的域名`、`WEB_ORIGIN=https://你的域名`、`QQ_CONNECT_REDIRECT_URI=https://你的域名/api/v1/auth/qq/callback`，同时更换数据库密码、`ACARS_API_KEY` 和管理员密码。
+建议使用 systemd、PM2、Docker 或其他进程管理器常驻服务端进程，并用 Nginx / Caddy 做 HTTPS 和反向代理。
+
+生产建议：
+
+```env
+NODE_ENV=production
+DEV_QQ_LOGIN_ENABLED=false
+CORS_ORIGIN=https://your-domain.example
+WEB_ORIGIN=https://your-domain.example
+QQ_CONNECT_REDIRECT_URI=https://your-domain.example/api/v1/auth/qq/callback
+```
+
+同时必须更换：
+
+- 数据库密码
+- `ACARS_API_KEY`
+- 管理员二次登录密码
+- Session / JWT 相关密钥
+- CORS 白名单
+- QQ Connect 生产应用信息
 
 ### 方案 B：前后端分离
 
-在 `web/.env.local` 中填写：
+在 `web/.env` 或 `web/.env.local` 中填写：
 
 ```env
 VITE_API_ORIGIN=https://api.example.com
@@ -151,36 +233,103 @@ npm run build --workspace web
 
 将 `web/dist` 部署到静态托管平台，并确保服务端 CORS 允许该前端域名。
 
-## Windows 监控客户端
+## Windows 监控客户端：SimConnect 文件放置位置
 
-从 MSFS SDK 复制 SimConnect 文件到：
+本仓库不分发 Microsoft Flight Simulator SDK 的 SimConnect 文件。你需要从自己本机安装的 MSFS SDK 中复制 3 个文件到项目指定目录。
+
+**目标目录必须是 `external/SimConnect`。**
+
+请放成下面这个结构：
 
 ```text
-desktop-client/SkybridgeFlightMonitorCpp/vendor/SimConnect/
-  include/SimConnect.h
-  lib/SimConnect.lib
-  bin/SimConnect.dll
+desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/
+├─ include/
+│  └─ SimConnect.h
+├─ lib/
+│  └─ SimConnect.lib
+└─ bin/
+   └─ SimConnect.dll
 ```
 
-构建运行：
+对应关系必须是：
+
+| SDK 文件 | 放入项目中的位置 |
+|---|---|
+| `SimConnect.h` | `desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/include/SimConnect.h` |
+| `SimConnect.lib` | `desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/lib/SimConnect.lib` |
+| `SimConnect.dll` | `desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/bin/SimConnect.dll` |
+
+放置后可以检查：
 
 ```powershell
 cd desktop-client\SkybridgeFlightMonitorCpp
-.\scriptsuild.ps1
-.\scripts
-un.ps1
+.\check-simconnect-files.ps1
 ```
 
-网页“我的签派”中复制监控登录信息，在客户端点击 Import Clipboard，然后连接 SimConnect、Start Flight、End & Upload。
+也可以直接检查文件是否存在：
+
+```powershell
+Test-Path .\external\SimConnect\include\SimConnect.h
+Test-Path .\external\SimConnect\lib\SimConnect.lib
+Test-Path .\external\SimConnect\bin\SimConnect.dll
+```
+
+三个命令都应返回 `True`。
+
+### 构建并运行监控客户端
+
+```powershell
+cd desktop-client\SkybridgeFlightMonitorCpp
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+.\scripts\build.ps1
+.\scripts\run.ps1
+```
+
+构建脚本会读取：
+
+```text
+external/SimConnect/include/SimConnect.h
+external/SimConnect/lib/SimConnect.lib
+external/SimConnect/bin/SimConnect.dll
+```
+
+其中：
+
+- `SimConnect.h` 用于 C++ 编译时包含头文件。
+- `SimConnect.lib` 用于链接。
+- `SimConnect.dll` 会在构建后复制到 `build/Debug/`，运行时需要它在 exe 旁边。
+
+使用流程：
+
+1. 先启动 MSFS 2024，进入飞机座舱或飞行场景。
+2. 在网页“我的签派”中复制监控登录信息。
+3. 启动客户端。
+4. 点击 Import Clipboard。
+5. 点击 Connect SimConnect。
+6. 点击 Start Flight。
+7. 飞行结束后点击 End & Upload。
 
 ## 开源前复查
 
 ```bash
 python scripts/sanitization_scan.py
+```
+
+再手动检查：
+
+```bash
 find . -iname "*.env" -o -path "*/node_modules/*" -o -path "*/dist/*" -o -path "*/build/*"
 ```
 
-确认：仓库中没有 `server/.env`；`server/data` 不含 JSON/JSONL；`web/public` 中只有通用占位 Logo；`docs` 中没有历史私有文档；构建产物和依赖目录未进入仓库；Prisma seed 中没有真实成员、真实邮箱或个人 QQ/OpenID。
+确认：
+
+- 仓库中没有 `server/.env`、`web/.env` 或任何真实 `.env`。
+- `server/data` 不含 JSON / JSONL / 临时运行数据。
+- `web/public` 中只有通用占位 Logo。
+- `docs` 中没有历史私有文档。
+- 构建产物和依赖目录未进入仓库。
+- Prisma seed 中没有真实成员、真实邮箱或个人 QQ / OpenID。
+- `desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/` 下只提交 `.gitkeep` 和说明文件，不提交 `SimConnect.h`、`SimConnect.lib`、`SimConnect.dll`。
 
 ## 文档
 
@@ -188,6 +337,23 @@ find . -iname "*.env" -o -path "*/node_modules/*" -o -path "*/dist/*" -o -path "
 - [管理员使用手册](docs/ADMIN_MANUAL.md)
 - [脱敏检查清单](docs/OPEN_SOURCE_SANITIZATION_CHECKLIST.md)
 
-## 许可
+## 贡献
 
-本整理包未替你指定许可证。开源前请根据你的意愿添加 `LICENSE`，例如 MIT、Apache-2.0、GPL-3.0 或 AGPL-3.0。
+欢迎提交 Issue 和 Pull Request。
+
+如果你向本仓库贡献代码，即表示你同意你的贡献按照 GNU General Public License v3.0 授权。
+
+建议优先处理：
+
+- MSFS 2020 兼容性测试
+- QQ 登录生产流程完善
+- 更细粒度的管理员权限模型
+- 部署文档和 Docker 生产配置
+- 自动化测试
+- 监控客户端错误处理和 UI 改进
+
+## 免责声明
+
+本项目不隶属于 Microsoft、Asobo Studio、Xbox Game Studios 或 Microsoft Flight Simulator 团队。Microsoft Flight Simulator、MSFS、SimConnect 等名称属于其各自权利人。
+
+本项目仅用于模拟飞行社区运行管理和技术学习。部署者需要自行负责服务安全、数据合规、备份、账号管理和实际运营风险。

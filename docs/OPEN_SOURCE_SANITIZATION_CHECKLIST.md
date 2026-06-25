@@ -16,4 +16,4 @@ python scripts/sanitization_scan.py
 find . -iname "*.env" -o -path "*/node_modules/*" -o -path "*/dist/*" -o -path "*/build/*"
 ```
 
-重点看：`server/.env` 不存在；`docs/` 没有历史私有文档；`web/public/` 只有通用占位图；`server/prisma/seed.ts` 不含真实成员、真实邮箱、个人 QQ/OpenID；`docker-compose.yml` 只有示例数据库密码；`desktop-client/**/vendor/SimConnect/` 没有 SDK 头文件、lib 或 dll。
+重点看：`server/.env` 不存在；`docs/` 没有历史私有文档；`web/public/` 只有通用占位图；`server/prisma/seed.ts` 不含真实成员、真实邮箱、个人 QQ/OpenID；`docker-compose.yml` 只有示例数据库密码；`desktop-client/**/external/SimConnect/` 没有 SDK SimConnect.h、SimConnect.lib 或 SimConnect.dll。

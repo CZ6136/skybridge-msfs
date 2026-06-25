@@ -16,8 +16,8 @@ server/data/*.tmp
 server/data/flight-records/
 .DS_Store
 Thumbs.db
-desktop-client/**/vendor/SimConnect/include/SimConnect.h
-desktop-client/**/vendor/SimConnect/lib/SimConnect.lib
-desktop-client/**/vendor/SimConnect/bin/SimConnect.dll
+desktop-client/**/external/SimConnect/include/SimConnect.h
+desktop-client/**/external/SimConnect/lib/SimConnect.lib
+desktop-client/**/external/SimConnect/bin/SimConnect.dll
 server/prisma/dev.db
 server/prisma/dev.db-journal

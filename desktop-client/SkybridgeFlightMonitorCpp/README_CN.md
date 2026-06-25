@@ -1,140 +1,94 @@
-# SkybridgeFlightMonitorCpp：VS Code + C++ + SimConnect 真实监控端
+# SkybridgeFlightMonitorCpp：Windows C++ SimConnect 监控客户端
 
-这是替代之前 WPF/dotnet/Mock 方案的 C++ SimConnect 客户端。  
-它不依赖 dotnet，不包含 Mock 模式，直接通过 SimConnect 连接 MSFS 2024。
+这是 Skybridge MSFS 的 Windows 原生 C++ SimConnect 监控客户端。它用于连接 Microsoft Flight Simulator，采集飞行遥测数据，并配合网页端签派信息上传飞行记录。
 
-## 1. 你需要准备什么
+## 1. 依赖
 
-### 必须安装
+需要：
 
-1. Visual Studio Build Tools 2022 或 Visual Studio 2022  
-   安装时必须勾选：
-   - 使用 C++ 的桌面开发 / Desktop development with C++
-   - MSVC v143 x64/x86 build tools
-   - Windows 10/11 SDK
-   - CMake tools for Windows
+- Windows
+- Microsoft Flight Simulator 2024；MSFS 2020 尚未完成完整测试
+- Visual Studio 2022 或 Build Tools 2022
+- CMake
+- MSFS SDK 中的 SimConnect 文件
 
-2. VS Code 扩展：
-   - C/C++
-   - CMake Tools，推荐但不是必须
+## 2. SimConnect 文件必须放哪里
 
-3. MSFS 2024 已安装并能启动。
-
-## 2. SimConnect 库文件放置位置
-
-请把你从 SDK 复制出来的文件放成下面这个结构：
+本项目使用的路径是：
 
 ```text
-desktop-client/SkybridgeFlightMonitorCpp/
-  vendor/
-    SimConnect/
-      include/
-        SimConnect.h
-      lib/
-        SimConnect.lib
-      bin/
-        SimConnect.dll
+desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/
 ```
 
-如果你的 SDK 里还有其他 DLL，也可以一起放进：
+请把 3 个 SDK 文件分别放入：
 
 ```text
-vendor/SimConnect/bin/
+desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/include/SimConnect.h
+desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/lib/SimConnect.lib
+desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/bin/SimConnect.dll
 ```
 
-CMake 构建后会自动把 `SimConnect.dll` 复制到 exe 输出目录旁边。
+对应关系：
 
-## 3. 在 VS Code 中构建运行
+| 文件 | 目标目录 |
+|---|---|
+| `SimConnect.h` | `external/SimConnect/include/` |
+| `SimConnect.lib` | `external/SimConnect/lib/` |
+| `SimConnect.dll` | `external/SimConnect/bin/` |
 
-从项目根目录打开 VS Code 后，打开终端：
+请以 `external/SimConnect` 为准。
+
+这些文件属于 Microsoft Flight Simulator SDK，本开源仓库不分发。
+
+## 3. 检查文件
 
 ```powershell
 cd desktop-client\SkybridgeFlightMonitorCpp
+.\check-simconnect-files.ps1
+```
+
+或者：
+
+```powershell
+Test-Path .\external\SimConnect\include\SimConnect.h
+Test-Path .\external\SimConnect\lib\SimConnect.lib
+Test-Path .\external\SimConnect\bin\SimConnect.dll
+```
+
+三个结果都应该是 `True`。
+
+## 4. 构建
+
+```powershell
+cd desktop-client\SkybridgeFlightMonitorCpp
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 .\scripts\build.ps1
+```
+
+构建脚本会使用：
+
+```text
+external/SimConnect/include/SimConnect.h
+external/SimConnect/lib/SimConnect.lib
+external/SimConnect/bin/SimConnect.dll
+```
+
+其中 `SimConnect.dll` 会在构建后复制到 `build\Debug\SimConnect.dll`。
+
+## 5. 运行
+
+```powershell
 .\scripts\run.ps1
 ```
 
-如果你用 VS Code 的按钮：
+运行前请先启动 MSFS 并进入飞机座舱或飞行场景。
 
-1. `Ctrl + Shift + P`
-2. 输入 `Tasks: Run Task`
-3. 选择 `Skybridge C++ SimConnect: Build`
-4. 再选择 `Skybridge C++ SimConnect: Run`
+## 6. 使用流程
 
-## 4. 第一次运行时要注意
-
-1. 先启动 MSFS 2024。
-2. 进入飞机座舱或至少加载到飞行场景。
-3. 再运行本程序。
-4. 如果连接成功，窗口/终端会打印：
-   - MSFS TITLE
-   - ATC TYPE
-   - ATC MODEL
-   - 经纬度、高度、地速、襟翼、发动机状态等
-5. 飞行记录写入：
-   ```text
-   desktop-client/SkybridgeFlightMonitorCpp/flight-records/<sessionId>/
-   ```
-
-## 5. 常见错误
-
-### 找不到 cl.exe
-
-说明没有安装 Visual Studio Build Tools，或没有进入开发者环境。  
-先安装 Build Tools 2022，并勾选“使用 C++ 的桌面开发”。
-
-### 找不到 SimConnect.h
-
-检查：
-
-```text
-vendor/SimConnect/include/SimConnect.h
-```
-
-是否存在。
-
-### 找不到 SimConnect.lib
-
-检查：
-
-```text
-vendor/SimConnect/lib/SimConnect.lib
-```
-
-是否存在。
-
-### 运行时报 SimConnect.dll 缺失
-
-检查：
-
-```text
-vendor/SimConnect/bin/SimConnect.dll
-```
-
-是否存在。  
-也可以手动复制到：
-
-```text
-build\Debug\SimConnect.dll
-build\Release\SimConnect.dll
-```
-
-### 连接失败
-
-确认：
-
-1. MSFS 2024 已启动。
-2. 已经加载进飞行场景。
-3. 程序和 MSFS 在同一台 Windows 电脑上运行。
-4. SimConnect.dll 版本来自 MSFS 2024 SDK。
-
-## 6. 后续接服务器
-
-当前版本先保证“真实 SimConnect 能跑通”。  
-下一步再把：
-
-```text
-src/LocalRecorder.cpp
-```
-
-里生成的本地 `samples.jsonl/events.jsonl/summary.json` 上传到你现有 Node/Express 后端。
+1. 在网页端领取签派。
+2. 在“我的签派”中复制监控登录信息。
+3. 打开客户端。
+4. 点击 Import Clipboard。
+5. 点击 Connect SimConnect。
+6. 点击 Start Flight。
+7. 飞行结束后点击 End & Upload。

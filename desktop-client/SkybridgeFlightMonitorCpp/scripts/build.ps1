@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
 
-$SimConnectRoot = Join-Path $ProjectRoot "vendor\SimConnect"
+$SimConnectRoot = Join-Path $ProjectRoot "external\SimConnect"
 $SimConnectHeader = Join-Path $SimConnectRoot "include\SimConnect.h"
 $SimConnectLib = Join-Path $SimConnectRoot "lib\SimConnect.lib"
 $SimConnectDll = Join-Path $SimConnectRoot "bin\SimConnect.dll"

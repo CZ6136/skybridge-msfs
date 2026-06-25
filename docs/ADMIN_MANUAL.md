@@ -82,7 +82,7 @@ npm run start
 管理员或开发者复制 MSFS SDK 文件到：
 
 ```text
-desktop-client/SkybridgeFlightMonitorCpp/vendor/SimConnect/
+desktop-client/SkybridgeFlightMonitorCpp/external/SimConnect/
   include/SimConnect.h
   lib/SimConnect.lib
   bin/SimConnect.dll
